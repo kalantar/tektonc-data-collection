@@ -1,50 +1,16 @@
 experiment:
   name: cal-a100
 
-# A100-80GB calibration — 6 configs (12 GPUs total if parallel)
-# Skipping Mixtral-8x22B (8 GPUs) to fit within 12 GPU limit
+# A100-80GB calibration — 7 configs (20 GPUs total)
+# Cluster: 3 nodes x 8 A100-SXM4-80GB = 24 GPUs total
+# Run in two batches: batch1 = 6 configs (12 GPUs parallel), batch2 = Mixtral-8x22B (8 GPUs)
 # All experiments use General workload baseline: mbt=2048, cpu_offload=false, gpu_mem=0.9
 configs:
-  - label: qwen3-14b-a100-tp1
-    model_short: Qwen3-14B
-    hf_id: "Qwen/Qwen3-14B"
-    tp: 1
+  - label: mixtral-8x22b-a100-tp8
+    model_short: Mixtral-8x22B
+    hf_id: "mistralai/Mixtral-8x22B-Instruct-v0.1"
+    tp: 8
     extra_overrides: []
-
-  - label: llama31-8b-a100-tp1
-    model_short: Llama-3.1-8b
-    hf_id: "meta-llama/Llama-3.1-8B-Instruct"
-    tp: 1
-    extra_overrides: []
-
-  - label: codellama-34b-a100-tp2
-    model_short: Codellama-34b
-    hf_id: "codellama/CodeLlama-34b-Instruct-hf"
-    tp: 2
-    extra_overrides: []
-
-  - label: llama2-70b-a100-tp4
-    model_short: Llama-2-70b
-    hf_id: "meta-llama/Llama-2-70b-hf"
-    tp: 4
-    extra_overrides: []
-
-  - label: mixtral-8x7b-a100-tp2
-    model_short: Mixtral-8x7B
-    hf_id: "mistralai/Mixtral-8x7B-v0.1"
-    tp: 2
-    extra_overrides: []
-
-  - label: scout-17b-a100-tp2
-    model_short: Scout-17B-16E
-    hf_id: "RedHatAI/Llama-4-Scout-17B-16E-Instruct-FP8-dynamic"
-    tp: 2
-    extra_overrides:
-      # Pre-quantized FP8 checkpoint — no --quantization flag needed
-      - 'decode.containers[name="vllm"].args=--override-generation-config={"attn_temperature_tuning": true}'
-
-  # Mixtral-8x22B (8 GPUs) skipped to fit within 12 GPU limit
-  # Run separately: exp 52
 
 # Model deployment config — same base as H100 calibration
 stack:
@@ -94,10 +60,10 @@ stack:
           resources:
             limits:
               memory: 128Gi
-              cpu: "32"
+              cpu: "16"
             requests:
               memory: 128Gi
-              cpu: "32"
+              cpu: "16"
           extraConfig:
             startupProbe:
               httpGet:
